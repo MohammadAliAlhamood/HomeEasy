@@ -1,0 +1,128 @@
+﻿@model IEnumerable<HomeEasy.Models.Service>
+
+@{
+    ViewData["Title"] = "Available Services";
+}
+
+<div class="container mt-5">
+    <h1 class="text-center">Available Services</h1>
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <input type="text" id="searchInput" class="form-control" placeholder="Search for services..." onkeyup="filterServices()">
+        </div>
+    </div>
+    <div class="row" id="servicesContainer">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var service in Model)
+            {
+                <div class="col-md-4 mb-4 service-item">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title service-title">@service.Title</h5>
+                            <p class="card-text text-muted service-description">@service.Description ?? "No description available."</p>
+                            <p><strong>Price:</strong> $@service.Price</p>
+                            <p><strong>Category:</strong> @(service.Category?.Name ?? "Uncategorized")</p>
+                            <p><strong>Provider:</strong> @(service.Provider?.Name ?? "Unknown Provider")</p>
+                            <div class="d-flex justify-content-between">
+                                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#bookModal" data-service-id="@service.Id">Book Now</button>
+                                <button class="btn btn-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reviewModal" data-service-id="@service.Id">Add Review</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="alert alert-info text-center">
+                No services are available at the moment.
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Booking Modal -->
+<div class="modal fade" id="bookModal" tabindex="-1" aria-labelledby="bookModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="BookService" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="bookModalLabel">Book Service</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="serviceIdInput" name="serviceId" value="" />
+                    <p>Are you sure you want to book this service?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Confirm Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="AddReview" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="reviewModalLabel">Add Review</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="reviewServiceIdInput" name="serviceId" value="" />
+                    <div class="mb-3">
+                        <label for="ratingInput" class="form-label">Rating (1-5)</label>
+                        <input type="number" class="form-control" id="ratingInput" name="rating" min="1" max="5" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="commentInput" class="form-label">Comment</label>
+                        <textarea class="form-control" id="commentInput" name="comment" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Review</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterServices() {
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+            const serviceItems = document.querySelectorAll('.service-item');
+
+            serviceItems.forEach(item => {
+                const title = item.querySelector('.service-title').textContent.toLowerCase();
+                const description = item.querySelector('.service-description').textContent.toLowerCase();
+
+                if (title.includes(searchInput) || description.includes(searchInput)) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        const bookModal = document.getElementById('bookModal');
+        bookModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const serviceId = button.getAttribute('data-service-id');
+            document.getElementById('serviceIdInput').value = serviceId;
+        });
+
+        const reviewModal = document.getElementById('reviewModal');
+        reviewModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const serviceId = button.getAttribute('data-service-id');
+            document.getElementById('reviewServiceIdInput').value = serviceId;
+        });
+    </script>
+}

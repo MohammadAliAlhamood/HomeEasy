@@ -1,0 +1,41 @@
+﻿@model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "Top Providers";
+}
+
+<div class="container mt-5">
+    <h1 class="text-center">Top Providers</h1>
+    <table class="table table-bordered table-striped mt-4">
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Provider Name</th>
+                <th>Average Rating</th>
+                <th>Number of Reviews</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                int rank = 1;
+                foreach (var provider in Model)
+                {
+                    <tr>
+                        <td>@rank</td>
+                        <td>@provider.ProviderName</td>
+                        <td>@provider.AverageRating.ToString("F2")</td>
+                        <td>@provider.ReviewCount</td>
+                    </tr>
+                    rank++;
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="4" class="text-center">No providers found.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

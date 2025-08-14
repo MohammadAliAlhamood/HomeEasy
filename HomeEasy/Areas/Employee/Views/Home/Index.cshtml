@@ -1,0 +1,41 @@
+﻿@model IEnumerable< Service>
+
+@{
+    ViewData["Title"] = "Your Services";
+}
+
+<div class="container mt-5">
+    <h1 class="text-center">Services You Provide</h1>
+    <div class="text-end mb-4">
+        <a asp-action="Create" class="btn btn-success">Create New Service</a>
+    </div>
+
+    <div class="row">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var service in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">@service.Title</h5>
+                            <p class="card-text text-muted">@service.Description ?? "No description available."</p>
+                            <p><strong>Price:</strong> $@service.Price</p>
+                            <p><strong>Category:</strong> @(service.Category?.Name ?? "Uncategorized")</p>
+                            <div class="d-flex justify-content-between">
+                                <a asp-action="Edit" asp-route-id="@service.Id" class="btn btn-primary btn-sm">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@service.Id" class="btn btn-danger btn-sm">Delete</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="alert alert-info text-center">
+                No services found. Start by creating one!
+            </div>
+        }
+    </div>
+</div>
